@@ -10,14 +10,28 @@ type Props = {
 };
 
 export default function TickPlacementBars({ data }: Props) {
-  const dataset = data.map((d) => ({ range: d.range, count: d.count }));
+  const dataset = data.map((d) => ({
+    range: d.range,
+    count: d.count,
+  }));
 
   return (
-    <div style={{ width: "100%" }}>
+    <div style={{ width: "500px" }}>
       <BarChart
         dataset={dataset}
-        xAxis={[{ dataKey: "range", scaleType: "band" }]}
-        series={[{ dataKey: "count", color: "#6366f1" }]}
+        xAxis={[
+          {
+            dataKey: "range",
+            scaleType: "band",
+            categoryGapRatio: 0.5,
+          },
+        ]}
+        series={[
+          {
+            dataKey: "count",
+            color: "#6366f1",
+          },
+        ]}
         height={300}
         margin={{ left: 0 }}
         borderRadius={16}

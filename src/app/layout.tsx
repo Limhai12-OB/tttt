@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Fredoka } from "next/font/google";
 import "../styles/globals.css";
 import { cn } from "@/lib/utils";
-import { HeroUIProvider } from "@heroui/system";
 
 const fredoka = Fredoka({
   variable: "--font-fredoka-sans",
@@ -20,10 +19,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={cn("h-full", "antialiased", fredoka.variable)}>
-      <body className="min-h-full flex flex-col">
-        <HeroUIProvider>
-          <main className="flex-1">{children}</main>
-        </HeroUIProvider>
+      <body className="min-h-full h-screen overflow-hidden">
+        {children}
       </body>
     </html>
   );

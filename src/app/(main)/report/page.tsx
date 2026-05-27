@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { PrimaryButton } from "@/components/Buttons/PrimaryButton";
 import KpiCard from "./_components/KpiCardComponent";
 import TapComponents from "./_components/TapComponent";
 import GenerateReportModalComponent from "./_components/GenerateModalComponent";
 import TableDataComponent, { Report } from "./_components/TableDataReport";
+import { PaginationBasic } from "./_components/pagination";
 const INITIAL_REPORTS: Report[] = [
   {
     reportId: "91000000-0000-4000-8000-000000001602",
@@ -25,10 +27,14 @@ const INITIAL_REPORTS: Report[] = [
   },
 ];
 
+const REPORTS_PER_PAGE = 5;
+
 export default function ReportPage() {
+  const router = useRouter();
   const [reports, setReports] = useState<Report[]>(INITIAL_REPORTS);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("All Reports");
+  const [page, setPage] = useState(1);
 
   const latestReport = reports.reduce<Report | null>(
     (latest, r) =>
@@ -59,18 +65,33 @@ export default function ReportPage() {
     return true;
   });
 
+  const totalPages = Math.ceil(filteredReports.length / REPORTS_PER_PAGE);
+  const currentPage = Math.min(page, totalPages || 1);
+  const pageStartIndex = (currentPage - 1) * REPORTS_PER_PAGE;
+  const paginatedReports = useMemo(() => {
+    return filteredReports.slice(
+      pageStartIndex,
+      pageStartIndex + REPORTS_PER_PAGE,
+    );
+  }, [filteredReports, pageStartIndex]);
+
   function handleDelete(reportId: string) {
     setReports((prev) => prev.filter((r) => r.reportId !== reportId));
   }
 
   function handleView(report: Report) {
-    const reportDetails = `
-      Report Name: ${report.reportName}
-      Report Type: ${report.displayType}
-      Period: ${report.period}
-      Generated At: ${new Date(report.generatedAt).toLocaleString()}
-    `;
-    alert(reportDetails);
+    const params = new URLSearchParams({
+      reportId: report.reportId,
+      reportName: report.reportName,
+      period: report.period,
+    });
+    const route =
+      report.reportType === "ASSESSMENT" ? "taskbased" : "allclasses";
+    router.push(`/report/${route}?${params.toString()}`);
+  }
+
+  function handleGenerate(report: Report) {
+    setReports((prev) => [report, ...prev]);
   }
 
   const kpiCards = [
@@ -104,20 +125,35 @@ export default function ReportPage() {
 
       <div className="mt-6 flex items-center justify-between">
         <p className="text-lg font-semibold">Your reports</p>
-        <TapComponents activeTab={activeTab} onTabChange={setActiveTab} />
+        <TapComponents
+          activeTab={activeTab}
+          onTabChange={(tab) => {
+            setActiveTab(tab);
+            setPage(1);
+          }}
+        />
       </div>
 
       <div className="mt-4">
         <TableDataComponent
-          reports={filteredReports}
+          reports={paginatedReports}
           onDelete={handleDelete}
           onView={handleView}
+          startIndex={pageStartIndex}
+        />
+      </div>
+      <div>
+        <PaginationBasic
+          page={currentPage}
+          totalPages={totalPages}
+          onPageChange={setPage}
         />
       </div>
 
       <GenerateReportModalComponent
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+        onGenerate={handleGenerate}
       />
     </div>
   );

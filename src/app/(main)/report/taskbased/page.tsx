@@ -1,3 +1,6 @@
+"use client";
+
+import { useSearchParams, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { PrimaryButton } from "@/components/Buttons/PrimaryButton";
 import KpiCardTaskBased from "./_components/KpiCardTaskBased";
@@ -7,13 +10,13 @@ import AtRiskStudentsCard from "./_components/AtRiskStudentsCard";
 
 const TickPlacementBars = dynamic(() => import("./_components/BarChart"));
 const SubmissionDonutChart = dynamic(() =>
-  import("./_components/SubmissionDonutChart").then((m) => m.SubmissionDonutChart)
+  import("./_components/SubmissionDonutChart").then(
+    (m) => m.SubmissionDonutChart,
+  ),
 );
 
-const mockReport = {
-  reportName: "REST API Design Sprint - PP Class",
+const mockData = {
   viewingLabel: "Assessment Performance",
-  period: { month: "May", year: 2026 },
   submissionDatas: {
     totalStudents: 55,
     totalSubmitted: 51,
@@ -42,17 +45,24 @@ const mockReport = {
   ],
 };
 
-export default function page() {
+export default function TaskBasedPage() {
+  const handleExport = () => {
+    window.open("/report/taskbased/api/export-pdf", "_blank");
+  };
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const reportName = searchParams.get("reportName") ?? "Task Based Report";
+  const period = searchParams.get("period") ?? "";
+
   const {
-    reportName,
     viewingLabel,
-    period,
     submissionDatas: summary,
     classroom,
     scoreDistribution,
     topPerformers,
     atRiskStudents,
-  } = mockReport;
+  } = mockData;
 
   const kpiCards = [
     { title: "Total Submitted", value: summary.totalSubmitted },
@@ -69,13 +79,15 @@ export default function page() {
         <div>
           <p className="text-[24px] font-medium">{reportName}</p>
           <p>
-            {period.month} {period.year} - Viewing:{" "}
+            {period} - Viewing:{" "}
             <span className="text-blue-600">{viewingLabel}</span>
           </p>
         </div>
         <div className="flex items-center gap-1">
-          <PrimaryButton>Back</PrimaryButton>
-          <PrimaryButton>Export PDF</PrimaryButton>
+          <PrimaryButton onClick={() => router.push("/report")}>
+            Back
+          </PrimaryButton>
+          <PrimaryButton onClick={handleExport}>Export PDF</PrimaryButton>
         </div>
       </div>
 
